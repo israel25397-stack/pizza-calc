@@ -220,8 +220,8 @@ function applyPreset(preset) {
   calculate();
 }
 
-function saveState() {
-  const state = {
+function getCurrentState() {
+  return {
     ballsCount: num(inputs.ballsCount, 4),
     ballWeight: num(inputs.ballWeight, 250),
     secondFlourEnabled: inputs.secondFlourToggle.checked,
@@ -235,11 +235,123 @@ function saveState() {
     yeastType: inputs.yeastType.value,
     yeast: num(inputs.yeast, 0.2)
   };
+}
+
+function saveState() {
   try {
-    localStorage.setItem('pizza-calc-state', JSON.stringify(state));
+    localStorage.setItem('pizza-calc-state', JSON.stringify(getCurrentState()));
   } catch (_) {
     // Ignorar si el almacenamiento no está disponible
   }
+}
+
+const RECIPES_KEY = 'pizza-calc-recipes';
+
+function loadRecipes() {
+  try {
+    const raw = localStorage.getItem(RECIPES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveRecipes(recipes) {
+  try {
+    localStorage.setItem(RECIPES_KEY, JSON.stringify(recipes));
+  } catch (_) {
+    showToast('No se pudo guardar en este navegador');
+  }
+}
+
+function formatRecipeSummary(data) {
+  const parts = [`${data.ballsCount}×${data.ballWeight}g`, `${data.hydration}% agua`, `${data.salt}% sal`];
+  if (data.secondFlourEnabled && data.secondFlourPct > 0) {
+    const name2 = (data.secondFlourName || '2ª harina').trim();
+    parts.push(`${data.secondFlourPct}% ${name2}`);
+  }
+  return parts.join(' · ');
+}
+
+function renderRecipes() {
+  const recipes = loadRecipes();
+  const list = el('recipes-list');
+  const emptyMsg = el('recipes-empty');
+  list.innerHTML = '';
+
+  emptyMsg.classList.toggle('hidden', recipes.length > 0);
+
+  recipes.forEach((recipe, index) => {
+    const li = document.createElement('li');
+    li.className = 'recipe-item';
+
+    const info = document.createElement('div');
+    info.className = 'recipe-info';
+
+    const title = document.createElement('div');
+    title.className = 'recipe-title';
+    title.textContent = recipe.name;
+
+    const meta = document.createElement('div');
+    meta.className = 'recipe-meta';
+    meta.textContent = formatRecipeSummary(recipe.data);
+
+    info.append(title, meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'recipe-actions';
+
+    const btnLoad = document.createElement('button');
+    btnLoad.type = 'button';
+    btnLoad.className = 'btn-small load';
+    btnLoad.textContent = 'Cargar';
+    btnLoad.addEventListener('click', () => {
+      applyPreset({ ...NEAPOLITAN_STANDARD, ...recipe.data });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Receta "${recipe.name}" cargada`);
+    });
+
+    const btnDelete = document.createElement('button');
+    btnDelete.type = 'button';
+    btnDelete.className = 'btn-small delete';
+    btnDelete.textContent = 'Eliminar';
+    btnDelete.addEventListener('click', () => {
+      const updated = loadRecipes().filter((_, i) => i !== index);
+      saveRecipes(updated);
+      renderRecipes();
+      showToast('Receta eliminada');
+    });
+
+    actions.append(btnLoad, btnDelete);
+    li.append(info, actions);
+    list.appendChild(li);
+  });
+}
+
+function handleSaveRecipe() {
+  const nameInput = el('recipe-name');
+  const name = nameInput.value.trim();
+  if (!name) {
+    nameInput.focus();
+    showToast('Escribe un nombre para la receta');
+    return;
+  }
+
+  const recipes = loadRecipes();
+  const data = getCurrentState();
+  const existingIdx = recipes.findIndex((r) => r.name.toLowerCase() === name.toLowerCase());
+
+  if (existingIdx >= 0) {
+    recipes[existingIdx] = { name, data };
+    showToast(`Receta "${name}" actualizada`);
+  } else {
+    recipes.unshift({ name, data });
+    showToast(`Receta "${name}" guardada`);
+  }
+
+  saveRecipes(recipes);
+  nameInput.value = '';
+  renderRecipes();
 }
 
 function loadState() {
@@ -348,4 +460,13 @@ el('btn-install').addEventListener('click', async () => {
   el('install-banner').classList.add('hidden');
 });
 
+el('btn-save-recipe').addEventListener('click', handleSaveRecipe);
+el('recipe-name').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    handleSaveRecipe();
+  }
+});
+
 loadState();
+renderRecipes();

@@ -184,6 +184,19 @@
       </div>
     </section>
 
+    <!-- RECETAS GUARDADAS -->
+    <section class="card">
+      <h2>Recetas guardadas</h2>
+      <div class="save-recipe-row">
+        <input id="recipe-name" type="text" placeholder="Ej. Napolitana 65% integral" maxlength="50">
+        <button id="btn-save-recipe" type="button" class="btn-primary">Guardar</button>
+      </div>
+      <ul id="recipes-list" class="recipes-list">
+        <!-- Generado dinámicamente por app.js -->
+      </ul>
+      <p id="recipes-empty" class="empty-msg">Aún no tienes recetas guardadas.</p>
+    </section>
+
     <div id="install-banner" class="card install-banner hidden">
       <p>Puedes instalar esta app en tu pantalla de inicio para usarla sin conexión.</p>
       <button id="btn-install" type="button" class="btn-primary">Instalar App</button>
