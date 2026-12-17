@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#c0392b">
+  <meta name="description" content="Calculadora de equivalencias para masa de pizza napolitana.">
+  <title>Pizza Calc — Masa Napolitana</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🍕</span>
+        <div>
+          <h1>Pizza Calc</h1>
+          <p class="subtitle">Estándar Napolitano</p>
+        </div>
+      </div>
+      <button id="btn-reset" type="button" class="btn-outline" title="Volver al estándar napolitano">
+        Estándar
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- RESULTADOS -->
+    <section class="card results-card" aria-live="polite">
+      <div class="results-header">
+        <div>
+          <span class="label-muted">Masa total</span>
+          <div class="total-weight"><span id="res-total-weight">1000</span> g</div>
+        </div>
+        <button id="btn-copy" type="button" class="btn-primary">
+          Copiar receta
+        </button>
+      </div>
+
+      <ul id="ingredients-list" class="ingredients-list">
+        <!-- Generado dinámicamente por app.js -->
+      </ul>
+    </section>
+
+    <!-- BOLLOS -->
+    <section class="card">
+      <h2>Bollos a preparar</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="balls-count">Cantidad de bollos</label>
+          <div class="stepper">
+            <button type="button" class="stepper-btn" data-target="balls-count" data-step="-1" aria-label="Restar un bollo">−</button>
+            <input id="balls-count" type="number" inputmode="numeric" min="1" max="100" step="1" value="4">
+            <button type="button" class="stepper-btn" data-target="balls-count" data-step="1" aria-label="Sumar un bollo">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ball-weight">Peso por bollo (g)</label>
+          <div class="stepper">
+            <button type="button" class="stepper-btn" data-target="ball-weight" data-step="-10" aria-label="Restar 10 gramos">−</button>
+            <input id="ball-weight" type="number" inputmode="numeric" min="50" max="1500" step="5" value="250">
+            <button type="button" class="stepper-btn" data-target="ball-weight" data-step="10" aria-label="Sumar 10 gramos">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HARINAS -->
+    <section class="card">
+      <div class="card-header-row">
+        <h2>Harinas</h2>
+        <label class="switch">
+          <input id="second-flour-toggle" type="checkbox">
+          <span class="slider-switch"></span>
+          <span class="switch-label">2ª harina</span>
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="main-flour-name">Harina principal (<span id="main-flour-pct-label">100</span>%)</label>
+        <input id="main-flour-name" type="text" value="Harina 00" placeholder="Ej. Harina 00">
+      </div>
+
+      <div id="second-flour-panel" class="sub-panel hidden">
+        <div class="field">
+          <label for="second-flour-name">Segunda harina</label>
+          <input id="second-flour-name" type="text" list="flour-suggestions" value="Harina Integral" placeholder="Ej. Harina Integral">
+          <datalist id="flour-suggestions">
+            <option value="Harina Integral">
+            <option value="Sémola Rimacinata">
+            <option value="Harina Tipo 1">
+            <option value="Harina Tipo 2">
+            <option value="Harina de Fuerza">
+          </datalist>
+        </div>
+
+        <div class="param-row">
+          <div class="param-head">
+            <label for="second-flour-pct">Proporción 2ª harina</label>
+            <div class="input-unit">
+              <input id="second-flour-pct" type="number" inputmode="decimal" min="0" max="100" step="1" value="15">
+              <span>%</span>
+            </div>
+          </div>
+          <input id="second-flour-pct-range" type="range" min="0" max="100" step="1" value="15">
+        </div>
+      </div>
+    </section>
+
+    <!-- PORCENTAJES -->
+    <section class="card">
+      <h2>Porcentajes (sobre harina)</h2>
+
+      <div class="param-row">
+        <div class="param-head">
+          <label for="hydration">Hidratación (Agua)</label>
+          <div class="input-unit">
+            <input id="hydration" type="number" inputmode="decimal" min="40" max="100" step="0.5" value="62">
+            <span>%</span>
+          </div>
+        </div>
+        <input id="hydration-range" type="range" min="45" max="90" step="0.5" value="62">
+      </div>
+
+      <div class="param-row">
+        <div class="param-head">
+          <label for="salt">Sal</label>
+          <div class="input-unit">
+            <input id="salt" type="number" inputmode="decimal" min="0" max="6" step="0.1" value="2.8">
+            <span>%</span>
+          </div>
+        </div>
+        <input id="salt-range" type="range" min="0" max="5" step="0.1" value="2.8">
+      </div>
+
+      <div class="param-row">
+        <div class="param-head">
+          <label for="oil">Aceite de oliva</label>
+          <div class="input-unit">
+            <input id="oil" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="0">
+            <span>%</span>
+          </div>
+        </div>
+        <input id="oil-range" type="range" min="0" max="10" step="0.5" value="0">
+      </div>
+
+      <div class="param-row">
+        <div class="param-head">
+          <label for="sugar">Azúcar / Malta</label>
+          <div class="input-unit">
+            <input id="sugar" type="number" inputmode="decimal" min="0" max="10" step="0.2" value="0">
+            <span>%</span>
+          </div>
+        </div>
+        <input id="sugar-range" type="range" min="0" max="5" step="0.2" value="0">
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="param-row">
+        <div class="param-head">
+          <label for="yeast-type">Tipo de levadura</label>
+          <select id="yeast-type">
+            <option value="fresh" selected>Fresca</option>
+            <option value="dry_instant">Seca instantánea</option>
+            <option value="dry_active">Seca activa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="param-row">
+        <div class="param-head">
+          <label for="yeast">Levadura</label>
+          <div class="input-unit">
+            <input id="yeast" type="number" inputmode="decimal" min="0" max="5" step="0.01" value="0.20">
+            <span>%</span>
+          </div>
+        </div>
+        <input id="yeast-range" type="range" min="0" max="3" step="0.05" value="0.20">
+      </div>
+    </section>
+
+    <div id="install-banner" class="card install-banner hidden">
+      <p>Puedes instalar esta app en tu pantalla de inicio para usarla sin conexión.</p>
+      <button id="btn-install" type="button" class="btn-primary">Instalar App</button>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

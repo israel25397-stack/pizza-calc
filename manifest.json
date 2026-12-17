@@ -1,0 +1,18 @@
+{
+  "name": "Calculadora Masa Napolitana",
+  "short_name": "Pizza Calc",
+  "description": "Calculadora de equivalencias y porcentajes para masa de pizza napolitana.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#c0392b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
