@@ -186,12 +186,49 @@ function renderIngredients(items) {
 }
 
 function syncPair(numberInput, rangeInput) {
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartVal = rangeInput.value;
+  let isVerticalScroll = false;
+
+  rangeInput.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartVal = rangeInput.value;
+      isVerticalScroll = false;
+    },
+    { passive: true }
+  );
+
+  rangeInput.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches.length !== 1 || isVerticalScroll) return;
+      const dx = Math.abs(e.touches[0].clientX - touchStartX);
+      const dy = Math.abs(e.touches[0].clientY - touchStartY);
+      if (dy > 8 && dy > dx) {
+        isVerticalScroll = true;
+        rangeInput.value = touchStartVal;
+        numberInput.value = touchStartVal;
+        calculate();
+      }
+    },
+    { passive: true }
+  );
+
   numberInput.addEventListener('input', () => {
     rangeInput.value = numberInput.value;
     calculate();
   });
 
   rangeInput.addEventListener('input', () => {
+    if (isVerticalScroll) {
+      rangeInput.value = touchStartVal;
+      return;
+    }
     numberInput.value = rangeInput.value;
     calculate();
   });

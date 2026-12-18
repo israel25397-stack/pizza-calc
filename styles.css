@@ -290,6 +290,7 @@ input[type="range"] {
   accent-color: var(--primary);
   height: 6px;
   cursor: pointer;
+  touch-action: pan-y;
 }
 
 .sub-panel {
